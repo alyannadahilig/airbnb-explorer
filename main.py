@@ -1,3 +1,33 @@
+import os
+import certifi
+from dotenv import load_dotenv
+from pymongo import MongoClient
+from pymongo.errors import PyMongoError
+
+#load the connection string from .env file
+load_dotenv()
+
+try:
+    #connect to MongoDB Atlas
+    client = MongoClient(
+        os.environ["MONGO_URI"],
+        tlsCAFile=certifi.where(),
+        serverSelectionTimeoutMS=5000)
+
+    #check that the connection works
+    client.admin.command("ping")
+
+    #select the database and listings collection
+    db = client["airbnb_explorer"]
+    collection = db["listings"]
+
+    print("Successfully connected to MongoDB Atlas!")
+
+#handle connection errors 
+except (PyMongoError, KeyError) as error:
+    print("Database connection failed:", error)
+    raise SystemExit(1)
+
 def main():
     while True:
         print("\n~~~~~~ WELCOME TO THE AIRBNB EXPLORER ~~~~~~")
