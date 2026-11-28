@@ -28,9 +28,25 @@ except (PyMongoError, KeyError) as error:
     print("Database connection failed:", error)
     raise SystemExit(1)
 
+
+#display airbnb listings
+def view_listings():
+    listings = collection.find().limit(15) #first 15 listings from the set
+
+    #display information from each listing
+    for listing in listings:
+        print("\nListing ID number:", listing.get("_id"))
+        print("Name:", listing.get("name"))
+        print("Country:", listing.get("address", {}).get("country"))
+        print("City:", listing.get("address", {}).get("market"))
+        print("Property Type:", listing.get("property_type"))
+        print("Price:", listing.get("price"))
+        print("Number of Guests:", listing.get("accommodates"))
+
+
 def main():
     while True:
-        print("\n~~~~~~ WELCOME TO THE AIRBNB EXPLORER ~~~~~~")
+        print("\n~~~~~~ WELCOME TO THE AIRBNB EXPLORER ~~~~~~\n")
         print("1. View listings")
         print("2. Add a listing")
         print("3. Update a listing")
@@ -46,7 +62,9 @@ def main():
         if choice == "9":
             print("Thank you & goodbye!")
             break
-        elif choice in ["1", "2", "3", "4", "5", "6", "7", "8"]:
+        elif choice == "1":
+            view_listings()
+        elif choice in ["2", "3", "4", "5", "6", "7", "8"]:
             print("to be implemented")
         else:
             print("Invalid choice, please try again and choose 1-9.")
