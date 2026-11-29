@@ -292,7 +292,66 @@ def search_by_city():
 
     #handle errors when retrieving listings
     except PyMongoError:
-        print("\nUnable to retrieve listings. Please try again.")
+        print("\nUnable to retrieve listings :( Please try again.")
+
+def search_by_preferences():
+    print("\n~~~~~~ SEARCH BY PREFERENCES ~~~~~~\n")
+
+    #ask the user what city they want to find listings in
+    city = input("Enter city: ").strip()
+
+    try:
+        #retrieve all property types from the collection
+        property_types = collection.distinct("property_type")
+
+        #display the available property types
+        print("\nAvailable property types:")
+
+        for property_type in sorted(property_types):
+            print("-", property_type)
+
+        #collect the user's remaining preferences
+        property_type = input("\nEnter property type: ").strip()
+        guests = int(input("Enter number of guests: "))
+
+        #make sure all fields are filled in
+        if city == "" or property_type == "":
+            print("\nAll fields must be filled in.")
+            return
+
+        if guests < 1:
+            print("\nNumber of guests must be at least 1.")
+            return
+
+        #find up to 15 listings that match the user's preferences
+        listings = list(collection.find({
+            "address.market": city,
+            "property_type": property_type,
+            "accommodates": {"$gte": guests}
+        }).limit(15))
+
+        #check if there are any matching listings
+        if not listings:
+            print("\nNo listings were found matching your preferences.")
+            return
+
+        #display the matching listings
+        print("\nShowing listings that match your preferences:")
+
+        for listing in listings:
+            print("\nListing ID:", listing.get("_id"))
+            print("Name:", listing.get("name"))
+            print("Country:", listing.get("address", {}).get("country"))
+            print("City:", listing.get("address", {}).get("market"))
+            print("Property Type:", listing.get("property_type"))
+            print("Price:", listing.get("price"))
+            print("Number of Guests:", listing.get("accommodates"))
+
+    except ValueError:
+        print("\nPlease enter a valid whole number for guests.")
+
+    except PyMongoError:
+        print("\nUnable to retrieve listings :( Please try again.")
 
 
 def main():
@@ -304,13 +363,12 @@ def main():
         print("4. Delete a listing")
         print("5. Search by country")
         print("6. Search by city")
-        print("7. Search by property type")
-        print("8. Search by number of guests")
-        print("9. Exit")
+        print("7. Search by preferences (city, property type, and guests)")
+        print("8. Exit")
 
         choice = input("\nPlease enter your choice: ")
 
-        if choice == "9":
+        if choice == "8":
             print("Thank you & goodbye!")
             break
         elif choice == "1":
@@ -325,8 +383,8 @@ def main():
             search_by_country()
         elif choice == "6":
             search_by_city()
-        elif choice in ["7", "8"]:
-            print("to be implemented")
+        elif choice == "7":
+            search_by_preferences()
         else:
             print("Invalid choice, please try again and choose 1-9.")
 
