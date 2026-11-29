@@ -258,6 +258,42 @@ def search_by_country():
     except PyMongoError:
         print("\nUnable to retrieve listings :( Please try again.")
 
+def search_by_city():
+    print("\n~~~~~~ SEARCH BY CITY ~~~~~~\n")
+
+    #ask the user what city they want to find listings in
+    city = input("Enter your desired city: ").strip()
+
+    #make sure the city field is not empty
+    if city == "":
+        print("\nPlease enter a city to search for.")
+        return
+
+    try:
+        #find up to 15 listings in the specified city
+        listings = list(collection.find({"address.market": city}).limit(15))
+
+        #check if there are any matching listings
+        if not listings:
+            print("\nNo listings were found in", city)
+            return
+
+        #display the listings found in the city
+        print("\nShowing the listings in", city)
+
+        for listing in listings:
+            print("\nListing ID:", listing.get("_id"))
+            print("Name:", listing.get("name"))
+            print("Country:", listing.get("address", {}).get("country"))
+            print("City:", listing.get("address", {}).get("market"))
+            print("Property Type:", listing.get("property_type"))
+            print("Price:", listing.get("price"))
+            print("Number of Guests:", listing.get("accommodates"))
+
+    #handle errors when retrieving listings
+    except PyMongoError:
+        print("\nUnable to retrieve listings. Please try again.")
+
 
 def main():
     while True:
@@ -287,7 +323,9 @@ def main():
             delete_listing()
         elif choice == "5":
             search_by_country()
-        elif choice in ["6", "7", "8"]:
+        elif choice == "6":
+            search_by_city()
+        elif choice in ["7", "8"]:
             print("to be implemented")
         else:
             print("Invalid choice, please try again and choose 1-9.")
