@@ -223,6 +223,41 @@ def delete_listing():
     except PyMongoError:
         print("\nUnable to delete the listing. Please try again.")
 
+def search_by_country():
+    print("\n~~~~~~ SEARCH BY COUNTRY ~~~~~~\n")
+
+    #ask the user what country they want to find listings in
+    country = input("Enter your desired country: ").strip()
+
+    #make sure the country field is not empty
+    if country == "":
+        print("\nPlease enter a country to search for.")
+        return
+
+    try:
+        #find up to 15 listings that match the country entered
+        listings = list(collection.find({"address.country": country}).limit(15))
+
+        if not listings:
+            print("\nNo listings were found in", country)
+            return
+
+        #display the listings found in the country
+        print("\nShowing the listings in", country)
+
+        for listing in listings:
+            print("\nListing ID:", listing.get("_id"))
+            print("Name:", listing.get("name"))
+            print("Country:", listing.get("address", {}).get("country"))
+            print("City:", listing.get("address", {}).get("market"))
+            print("Property Type:", listing.get("property_type"))
+            print("Price:", listing.get("price"))
+            print("Number of Guests:", listing.get("accommodates"))
+
+    #handle errors when retrieving listings
+    except PyMongoError:
+        print("\nUnable to retrieve listings :( Please try again.")
+
 
 def main():
     while True:
@@ -250,7 +285,9 @@ def main():
             update_listing()
         elif choice == "4":
             delete_listing()
-        elif choice in ["5", "6", "7", "8"]:
+        elif choice == "5":
+            search_by_country()
+        elif choice in ["6", "7", "8"]:
             print("to be implemented")
         else:
             print("Invalid choice, please try again and choose 1-9.")
