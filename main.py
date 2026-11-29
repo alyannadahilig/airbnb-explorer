@@ -1,5 +1,6 @@
 import os
 import certifi
+from bson import ObjectId
 from dotenv import load_dotenv
 from pymongo import MongoClient
 from pymongo.errors import PyMongoError
@@ -112,6 +113,77 @@ def add_listing():
     except PyMongoError:
         print("Unable to save the listing to the Airbnb database.")
 
+def update_listing():
+    print("\n~~~~~~ UPDATE A LISTING ~~~~~~\n")
+
+    listing_id = input("Enter listing ID: ").strip()
+
+    try:
+        #find the listing using its ID
+        listing = collection.find_one({"_id": listing_id})
+
+        if listing is None and ObjectId.is_valid(listing_id):
+            listing = collection.find_one({"_id": ObjectId(listing_id)})
+
+        if listing is None:
+            print("Listing cannot found :(")
+            return
+
+        print("\nListing Name:", listing["name"])
+        print("Leave a field blank to keep its current information.\n")
+
+        #collect updated information
+        name = input("New listing name: ").strip()
+        country = input("New country: ").strip()
+        city = input("New city: ").strip()
+        property_type = input("New property type: ").strip()
+        price = input("New price per night: ").strip()
+        guests = input("New maximum number of guests: ").strip()
+
+        #store the fields the user wants to update
+        changes = {}
+
+        if name:
+            changes["name"] = name
+        if country:
+            changes["address.country"] = country
+        if city:
+            changes["address.market"] = city
+        if property_type:
+            changes["property_type"] = property_type
+        if price:
+            if not 0 < float(price) < float("inf"):
+                print("Price must be a valid number greater than 0.")
+                return
+            changes["price"] = float(price)
+        if guests:
+            if int(guests) < 1:
+                print("The listing must be able to accommodate at least 1 guest.")
+                return
+            changes["accommodates"] = int(guests)
+
+        #check if the user entered any changes
+        if not changes:
+            print("\nNo new information was entered.")
+            return
+
+        #update the listing in MongoDB
+        result = collection.update_one(
+            {"_id": listing["_id"]},
+            {"$set": changes}
+        )
+
+        if result.modified_count > 0:
+            print("\nListing has beensuccessfully updated!")
+        else:
+            print("\nNo updates have been made.")
+
+    except ValueError:
+        print("Please enter valid numbers.")
+
+    except PyMongoError:
+        print("Unable to update information.")
+
 
 def main():
     while True:
@@ -135,7 +207,9 @@ def main():
             view_listings()
         elif choice == "2":
             add_listing()
-        elif choice in ["3", "4", "5", "6", "7", "8"]:
+        elif choice == "3":
+            update_listing()
+        elif choice in ["4", "5", "6", "7", "8"]:
             print("to be implemented")
         else:
             print("Invalid choice, please try again and choose 1-9.")
