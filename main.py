@@ -43,6 +43,75 @@ def view_listings():
         print("Price:", listing.get("price"))
         print("Number of Guests:", listing.get("accommodates"))
 
+def add_listing():
+    print("\n~~~~~~ ADD A NEW LISTING ~~~~~~\n")
+    #collect information about the new listing
+    name = input("Enter listing name: ").strip()
+    country = input("Enter country: ").strip()
+    city = input("Enter city: ").strip()
+    property_type = input("Enter property type: ").strip()
+
+    #keep track of fields that were left empty
+    missing_fields = []
+
+    if name == "":
+        missing_fields.append("Listing name")
+    if country == "":
+        missing_fields.append("Country")
+    if city == "":
+        missing_fields.append("City")
+    if property_type == "":
+        missing_fields.append("Property type")
+
+    #let the user know which fields are missing info
+    if len(missing_fields) > 0:
+        print("\nUnable to create your listing due to missing information:")
+        for field in missing_fields:
+            print("->", field)
+        return
+
+    try:
+        price = float(input("Enter price per night: "))
+        guests = int(input("Enter maximum number of guests: "))
+
+        #check if the price is valid
+        if not 0 < price < float("inf"):
+            print("Price must be a valid number greater than 0.")
+            return
+
+        #check if the guest capacity is valid
+        if guests < 1:
+            print("The listing must be able to accommodate at least 1 guest.")
+            return
+
+        #organize the user's input
+        new_listing = {
+            "name": name,
+            "address": {
+                "country": country,
+                "market": city
+            },
+            "property_type": property_type,
+            "price": price,
+            "accommodates": guests
+        }
+
+        #insert the listing into the listings set
+        result = collection.insert_one(new_listing)
+
+        #check that the listing was added
+        print("\nListing successfully added!")
+        print("Listing Name:", name)
+        print("Listing ID:", result.inserted_id)
+
+    #handle invalid numerical input
+    except ValueError:
+        print("Please enter a valid price and a whole number for guests.")
+
+    #handle errors when adding the document to MongoDB
+    except PyMongoError:
+        print("Unable to save the listing to the Airbnb database.")
+
 
 def main():
     while True:
@@ -64,7 +133,9 @@ def main():
             break
         elif choice == "1":
             view_listings()
-        elif choice in ["2", "3", "4", "5", "6", "7", "8"]:
+        elif choice == "2":
+            add_listing()
+        elif choice in ["3", "4", "5", "6", "7", "8"]:
             print("to be implemented")
         else:
             print("Invalid choice, please try again and choose 1-9.")
