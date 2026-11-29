@@ -1,6 +1,7 @@
 import os
 import certifi
 import random
+import time
 from dotenv import load_dotenv
 from pymongo import MongoClient
 from pymongo.errors import PyMongoError
@@ -400,6 +401,9 @@ def main():
             search_by_preferences()
         else:
             print("Invalid choice, please try again and choose 1-8.")
+        
+        #give the user time to read the output before displaying the menu again
+        time.sleep(2)
 
 if __name__ == "__main__":
     main()
