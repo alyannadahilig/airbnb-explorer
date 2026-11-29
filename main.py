@@ -1,6 +1,6 @@
 import os
 import certifi
-from bson import ObjectId
+import random
 from dotenv import load_dotenv
 from pymongo import MongoClient
 from pymongo.errors import PyMongoError
@@ -85,8 +85,16 @@ def add_listing():
             print("The listing must be able to accommodate at least 1 guest.")
             return
 
+        #generate a listing ID
+        listing_id = str(random.randint(10000000, 99999999))
+
+        #generate another id if it already exists
+        while collection.find_one({"_id": listing_id}) is not None:
+            listing_id = str(random.randint(10000000, 99999999))
+
         #organize the user's input
         new_listing = {
+            "_id": listing_id,
             "name": name,
             "address": {
                 "country": country,
@@ -119,11 +127,8 @@ def update_listing():
     listing_id = input("Enter listing ID: ").strip()
 
     try:
-        #find the listing using its ID
+        #find the listing using the id
         listing = collection.find_one({"_id": listing_id})
-
-        if listing is None and ObjectId.is_valid(listing_id):
-            listing = collection.find_one({"_id": ObjectId(listing_id)})
 
         if listing is None:
             print("Listing cannot found :(")
@@ -184,6 +189,40 @@ def update_listing():
     except PyMongoError:
         print("Unable to update information.")
 
+def delete_listing():
+    print("\n~~~~~~ DELETE A LISTING ~~~~~~\n")
+
+    #ask the user for the id of the listing they want to delete
+    listing_id = input("Enter listing ID: ").strip()
+
+    try:
+        #search for the listing
+        listing = collection.find_one({"_id": listing_id})
+
+        #check if the listing was found
+        if listing is None:
+            print("\nNo listing was found with that ID.")
+            return
+
+        print("\nListing Name:", listing["name"])
+
+        #ensure the user wants to delete the listing
+        confirm = input("\nAre you sure you would like to delete this listing? (yes/no): ").strip().lower()
+
+        if confirm == "yes":
+            #remove the listing from the database
+            result = collection.delete_one({"_id": listing["_id"]})
+
+            if result.deleted_count > 0:
+                print("\nListing has been successfully deleted!")
+            else:
+                print("\nNo listing was deleted.")
+        else:
+            print("\nDeletion aborted.")
+
+    except PyMongoError:
+        print("\nUnable to delete the listing. Please try again.")
+
 
 def main():
     while True:
@@ -209,7 +248,9 @@ def main():
             add_listing()
         elif choice == "3":
             update_listing()
-        elif choice in ["4", "5", "6", "7", "8"]:
+        elif choice == "4":
+            delete_listing()
+        elif choice in ["5", "6", "7", "8"]:
             print("to be implemented")
         else:
             print("Invalid choice, please try again and choose 1-9.")
