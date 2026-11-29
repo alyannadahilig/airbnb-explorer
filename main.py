@@ -22,7 +22,7 @@ try:
     db = client["airbnb_explorer"]
     collection = db["listings"]
 
-    print("Successfully connected to MongoDB Atlas!")
+    print("you're connected to MongoDB Atlas!")
 
 #handle connection errors 
 except (PyMongoError, KeyError) as error:
@@ -32,17 +32,30 @@ except (PyMongoError, KeyError) as error:
 
 #display airbnb listings
 def view_listings():
-    listings = collection.find().limit(15) #first 15 listings from the set
+    print("\n~~~~~~ AIRBNB LISTINGS ~~~~~~\n")
 
-    #display information from each listing
-    for listing in listings:
-        print("\nListing ID number:", listing.get("_id"))
-        print("Name:", listing.get("name"))
-        print("Country:", listing.get("address", {}).get("country"))
-        print("City:", listing.get("address", {}).get("market"))
-        print("Property Type:", listing.get("property_type"))
-        print("Price:", listing.get("price"))
-        print("Number of Guests:", listing.get("accommodates"))
+    try:
+        #retrieve the first 15 listings from the collection
+        listings = list(collection.find().limit(15))
+
+        #check if there are any listings
+        if not listings:
+            print("No listings were found.")
+            return
+
+        #display information from each listing
+        for listing in listings:
+            print("\nListing ID:", listing.get("_id"))
+            print("Name:", listing.get("name"))
+            print("Country:", listing.get("address", {}).get("country"))
+            print("City:", listing.get("address", {}).get("market"))
+            print("Property Type:", listing.get("property_type"))
+            print("Price:", listing.get("price"))
+            print("Number of Guests:", listing.get("accommodates"))
+
+    #handle errors when retrieving listings
+    except PyMongoError:
+        print("\nUnable to retrieve listings :( Please try again.")
 
 def add_listing():
     print("\n~~~~~~ ADD A NEW LISTING ~~~~~~\n")
@@ -131,7 +144,7 @@ def update_listing():
         listing = collection.find_one({"_id": listing_id})
 
         if listing is None:
-            print("Listing cannot found :(")
+            print("Listing cannot be found :(")
             return
 
         print("\nListing Name:", listing["name"])
@@ -179,7 +192,7 @@ def update_listing():
         )
 
         if result.modified_count > 0:
-            print("\nListing has beensuccessfully updated!")
+            print("\nListing has been successfully updated!")
         else:
             print("\nNo updates have been made.")
 
@@ -386,7 +399,7 @@ def main():
         elif choice == "7":
             search_by_preferences()
         else:
-            print("Invalid choice, please try again and choose 1-9.")
+            print("Invalid choice, please try again and choose 1-8.")
 
 if __name__ == "__main__":
     main()
