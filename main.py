@@ -248,6 +248,11 @@ def search_by_country():
         print("\nPlease enter a country to search for.")
         return
 
+    #validate the country entered
+    if not any(char.isalpha() for char in country):
+        print("\nPlease enter a valid country.")
+        return
+
     try:
         #find up to 15 listings that match the country entered
         listings = list(collection.find({"address.country": country}).limit(15))
@@ -278,9 +283,14 @@ def search_by_city():
     #ask the user what city they want to find listings in
     city = input("Enter your desired city: ").strip()
 
-    #make sure the city field is not empty
+    #make sure the city field is not empt
     if city == "":
         print("\nPlease enter a city to search for.")
+        return
+
+    #validate the city entered
+    if not any(char.isalpha() for char in city):
+        print("\nPlease enter a valid city.")
         return
 
     try:
@@ -314,6 +324,11 @@ def search_by_preferences():
     #ask the user what city they want to find listings in
     city = input("Enter city: ").strip()
 
+    #validate the city entered
+    if not any(char.isalpha() for char in city):
+        print("\nPlease enter a valid city.")
+        return
+
     try:
         #retrieve all property types from the collection
         property_types = collection.distinct("property_type")
@@ -326,6 +341,12 @@ def search_by_preferences():
 
         #collect the user's remaining preferences
         property_type = input("\nEnter property type: ").strip()
+
+        #check if the property type is available
+        if property_type not in property_types:
+            print("\nPlease select a valid property type from the list.")
+            return
+
         guests = int(input("Enter number of guests: "))
 
         #make sure all fields are filled in
@@ -401,7 +422,7 @@ def main():
             search_by_preferences()
         else:
             print("Invalid choice, please try again and choose 1-8.")
-        
+
         #give the user time to read the output before displaying the menu again
         time.sleep(2)
 
